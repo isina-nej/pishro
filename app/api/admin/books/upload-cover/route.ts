@@ -64,7 +64,12 @@ export async function POST(req: NextRequest) {
     // ایجاد نام منحصر به فرد برای فایل — ext/mime from magic bytes.
     const timestamp = Date.now();
     const randomString = await randomSlug();
-    const image = await optimizePublicImage(buffer, { maxWidth: 1200, maxHeight: 1800 });
+    const image =
+      (await optimizePublicImage(buffer, { maxWidth: 1200, maxHeight: 1800 })) ?? {
+        buffer,
+        ext: detected.ext,
+        mime: detected.mime,
+      };
     const filename = `cover_${timestamp}_${randomString}.${image.ext}`;
     const coverUrl = await saveFileToStorage(
       image.buffer,
