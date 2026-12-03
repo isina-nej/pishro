@@ -66,7 +66,12 @@ export async function POST(req: NextRequest) {
     // ایجاد نام منحصر به فرد برای فایل — extension از magic bytes، نه نام فایل.
     const timestamp = Date.now();
     const randomString = randomBytes(8).toString("hex");
-    const image = await optimizePublicImage(buffer, { maxWidth: 512, maxHeight: 512 });
+    const image =
+      (await optimizePublicImage(buffer, { maxWidth: 512, maxHeight: 512 })) ?? {
+        buffer,
+        ext: detected.ext,
+        mime: detected.mime,
+      };
     const filename = `${session.user.id}_${timestamp}_${randomString}.${image.ext}`;
     const avatarUrl = await saveFileToStorage(
       image.buffer,

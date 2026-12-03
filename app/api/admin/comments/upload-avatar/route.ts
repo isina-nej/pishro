@@ -49,7 +49,12 @@ export async function POST(req: NextRequest) {
 
     const timestamp = Date.now();
     const random = await randomSlug(5);
-    const image = await optimizePublicImage(buffer, { maxWidth: 512, maxHeight: 512 });
+    const image =
+      (await optimizePublicImage(buffer, { maxWidth: 512, maxHeight: 512 })) ?? {
+        buffer,
+        ext: detected.ext,
+        mime: detected.mime,
+      };
     const filename = `avatar_${timestamp}_${random}.${image.ext}`;
     const url = await saveFileToStorage(
       image.buffer,
